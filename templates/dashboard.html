@@ -1,0 +1,477 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Support Ticket Analytics Dashboard</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='styles.css') }}">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/date-fns@2.29.3/index.min.js"></script>
+</head>
+<body>
+    <div class="dashboard-container">
+        <!-- Header -->
+        <header class="dashboard-header">
+            <div class="header-content">
+                <h1 class="dashboard-title">
+                    <span class="title-icon">📊</span>
+                    Support Ticket Analytics Dashboard
+                </h1>
+                <div class="header-controls">
+                    <div class="date-filter">
+                        <label for="start-date">From:</label>
+                        <input type="date" id="start-date" class="date-input">
+                        <label for="end-date">To:</label>
+                        <input type="date" id="end-date" class="date-input">
+                        <button id="apply-filter" class="filter-btn">Apply Filter</button>
+                        <button id="reset-filter" class="reset-btn">Reset</button>
+                    </div>
+                </div>
+            </div>
+        </header>
+
+        <!-- Navigation Tabs -->
+        <nav class="dashboard-nav">
+            <button class="nav-tab active" data-tab="overview">Overview</button>
+            <button class="nav-tab" data-tab="categories">Categories</button>
+            <button class="nav-tab" data-tab="automation">Automation</button>
+            <button class="nav-tab" data-tab="roi">ROI & Savings</button>
+            <button class="nav-tab" data-tab="trends">Trends</button>
+            <button class="nav-tab" data-tab="data">Data Management</button>
+        </nav>
+
+        <!-- Main Content -->
+        <main class="dashboard-main">
+            
+            <!-- Overview Tab -->
+            <div id="overview-tab" class="tab-content active">
+                <div class="metrics-grid">
+                    <div class="metric-card">
+                        <div class="metric-header">
+                            <h3>Total Tickets</h3>
+                            <span class="metric-icon">🎫</span>
+                        </div>
+                        <div class="metric-value" id="total-tickets">0</div>
+                        <div class="metric-change positive" id="tickets-change">+0%</div>
+                    </div>
+                    
+                    <div class="metric-card">
+                        <div class="metric-header">
+                            <h3>Automated Tickets</h3>
+                            <span class="metric-icon">🤖</span>
+                        </div>
+                        <div class="metric-value" id="automated-tickets">0</div>
+                        <div class="metric-change" id="automation-rate">0%</div>
+                    </div>
+                    
+                    <div class="metric-card">
+                        <div class="metric-header">
+                            <h3>Avg Resolution Time</h3>
+                            <span class="metric-icon">⏱️</span>
+                        </div>
+                        <div class="metric-value" id="avg-resolution">0h</div>
+                        <div class="metric-change negative" id="resolution-change">-0%</div>
+                    </div>
+                    
+                    <div class="metric-card">
+                        <div class="metric-header">
+                            <h3>Cost Savings</h3>
+                            <span class="metric-icon">💰</span>
+                        </div>
+                        <div class="metric-value" id="cost-savings">$0</div>
+                        <div class="metric-change positive" id="savings-change">+0%</div>
+                    </div>
+                </div>
+
+                <div class="charts-grid">
+                    <div class="chart-container">
+                        <div class="chart-header">
+                            <h3>Priority Distribution</h3>
+                        </div>
+                        <canvas id="priority-chart"></canvas>
+                    </div>
+                    
+                    <div class="chart-container">
+                        <div class="chart-header">
+                            <h3>Automation vs Manual</h3>
+                        </div>
+                        <canvas id="automation-overview-chart"></canvas>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Categories Tab -->
+            <div id="categories-tab" class="tab-content">
+                <div class="charts-grid">
+                    <div class="chart-container large">
+                        <div class="chart-header">
+                            <h3>Title Categories</h3>
+                        </div>
+                        <canvas id="title-categories-chart"></canvas>
+                    </div>
+                    
+                    <div class="chart-container large">
+                        <div class="chart-header">
+                            <h3>Resolution Categories</h3>
+                        </div>
+                        <canvas id="resolution-categories-chart"></canvas>
+                    </div>
+                </div>
+                
+                <div class="category-stats">
+                    <div class="stat-card">
+                        <h4>Top Title Category</h4>
+                        <div class="stat-value" id="top-title-category">-</div>
+                    </div>
+                    <div class="stat-card">
+                        <h4>Top Resolution Category</h4>
+                        <div class="stat-value" id="top-resolution-category">-</div>
+                    </div>
+                    <div class="stat-card">
+                        <h4>Most Common Priority</h4>
+                        <div class="stat-value" id="most-common-priority">-</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Automation Tab -->
+            <div id="automation-tab" class="tab-content">
+                <div class="automation-metrics">
+                    <div class="metric-card">
+                        <div class="metric-header">
+                            <h3>Automation Rate</h3>
+                            <span class="metric-icon">📈</span>
+                        </div>
+                        <div class="metric-value" id="automation-rate-detailed">0%</div>
+                    </div>
+                    
+                    <div class="metric-card">
+                        <div class="metric-header">
+                            <h3>Automation Candidates</h3>
+                            <span class="metric-icon">🎯</span>
+                        </div>
+                        <div class="metric-value" id="automation-candidates">0</div>
+                    </div>
+                    
+                    <div class="metric-card">
+                        <div class="metric-header">
+                            <h3>Potential Savings</h3>
+                            <span class="metric-icon">💡</span>
+                        </div>
+                        <div class="metric-value" id="potential-savings">$0</div>
+                    </div>
+                </div>
+
+                <div class="charts-grid">
+                    <div class="chart-container">
+                        <div class="chart-header">
+                            <h3>Automation Tools Usage</h3>
+                        </div>
+                        <canvas id="automation-types-chart"></canvas>
+                    </div>
+                    
+                    <div class="chart-container">
+                        <div class="chart-header">
+                            <h3>Resolution Time Comparison</h3>
+                        </div>
+                        <canvas id="resolution-time-chart"></canvas>
+                    </div>
+                </div>
+
+                <div class="automation-predictions">
+                    <h3>Automation Opportunities</h3>
+                    <div class="prediction-list" id="automation-predictions">
+                        <!-- Predictions will be populated by JavaScript -->
+                    </div>
+                </div>
+            </div>
+
+            <!-- ROI & Savings Tab -->
+            <div id="roi-tab" class="tab-content">
+                <div class="roi-metrics">
+                    <div class="metric-card large">
+                        <div class="metric-header">
+                            <h3>Total Time Saved</h3>
+                            <span class="metric-icon">⏰</span>
+                        </div>
+                        <div class="metric-value" id="total-time-saved">0h</div>
+                        <div class="metric-subtitle">Through Automation</div>
+                    </div>
+                    
+                    <div class="metric-card large">
+                        <div class="metric-header">
+                            <h3>Total Cost Saved</h3>
+                            <span class="metric-icon">💵</span>
+                        </div>
+                        <div class="metric-value" id="total-cost-saved">$0</div>
+                        <div class="metric-subtitle">This Period</div>
+                    </div>
+                    
+                    <div class="metric-card large">
+                        <div class="metric-header">
+                            <h3>Effort Reduction</h3>
+                            <span class="metric-icon">📉</span>
+                        </div>
+                        <div class="metric-value" id="effort-reduction">0%</div>
+                        <div class="metric-subtitle">Manual Work Reduced</div>
+                    </div>
+                </div>
+
+                <div class="roi-details">
+                    <div class="roi-card">
+                        <h4>Automation ROI Breakdown</h4>
+                        <div class="roi-item">
+                            <span>Average Manual Resolution Time:</span>
+                            <span id="manual-avg-time">0h</span>
+                        </div>
+                        <div class="roi-item">
+                            <span>Average Automated Resolution Time:</span>
+                            <span id="automated-avg-time">0h</span>
+                        </div>
+                        <div class="roi-item">
+                            <span>Time Savings per Ticket:</span>
+                            <span id="time-savings-per-ticket">0h</span>
+                        </div>
+                        <div class="roi-item">
+                            <span>Cost Savings per Ticket:</span>
+                            <span id="cost-savings-per-ticket">$0</span>
+                        </div>
+                    </div>
+                    
+                    <div class="roi-card">
+                        <h4>Future Projections</h4>
+                        <div class="roi-item">
+                            <span>Potential Additional Savings:</span>
+                            <span id="potential-additional-savings">$0</span>
+                        </div>
+                        <div class="roi-item">
+                            <span>Potential Time Savings:</span>
+                            <span id="potential-time-savings">0h</span>
+                        </div>
+                        <div class="roi-item">
+                            <span>Automation Opportunity Score:</span>
+                            <span id="automation-opportunity-score">0%</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Trends Tab -->
+            <div id="trends-tab" class="tab-content">
+                <div class="charts-grid">
+                    <div class="chart-container large">
+                        <div class="chart-header">
+                            <h3>Resolution Category Trends</h3>
+                        </div>
+                        <canvas id="resolution-trends-chart"></canvas>
+                    </div>
+                    
+                    <div class="chart-container large">
+                        <div class="chart-header">
+                            <h3>Automation Opportunity Analysis</h3>
+                        </div>
+                        <canvas id="automation-opportunity-chart"></canvas>
+                    </div>
+                </div>
+
+                <div class="predictions-section">
+                    <h3>Future Automation Predictions</h3>
+                    <div class="prediction-cards" id="future-predictions">
+                        <!-- Predictions will be populated by JavaScript -->
+                    </div>
+                </div>
+            </div>
+
+            <!-- Data Management Tab -->
+            <div id="data-tab" class="tab-content">
+                <div class="data-management-container">
+                    
+                    <!-- Data Source Selection -->
+                    <div class="data-source-selection">
+                        <h3>Data Source Configuration</h3>
+                        <div class="source-options">
+                            <button class="source-option active" data-source="upload">
+                                <span class="source-icon">📁</span>
+                                <div class="source-info">
+                                    <h4>File Upload</h4>
+                                    <p>Upload CSV or Excel files</p>
+                                </div>
+                            </button>
+                            <button class="source-option" data-source="servicenow">
+                                <span class="source-icon">🔗</span>
+                                <div class="source-info">
+                                    <h4>ServiceNow API</h4>
+                                    <p>Connect to ServiceNow instance</p>
+                                </div>
+                            </button>
+                            <button class="source-option" data-source="dummy">
+                                <span class="source-icon">🎲</span>
+                                <div class="source-info">
+                                    <h4>Demo Data</h4>
+                                    <p>Use generated dummy data</p>
+                                </div>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- File Upload Section -->
+                    <div id="upload-section" class="data-section active">
+                        <div class="upload-container">
+                            <h4>Upload Ticket Data</h4>
+                            <div class="upload-area" id="upload-area">
+                                <div class="upload-content">
+                                    <span class="upload-icon">📤</span>
+                                    <h5>Drag & Drop your file here</h5>
+                                    <p>or <button class="browse-btn" id="browse-btn">Browse Files</button></p>
+                                    <small>Supports CSV, Excel (.xlsx, .xls) files</small>
+                                </div>
+                                <input type="file" id="file-input" accept=".csv,.xlsx,.xls" style="display: none;">
+                            </div>
+                            
+                            <div class="upload-progress" id="upload-progress" style="display: none;">
+                                <div class="progress-bar">
+                                    <div class="progress-fill" id="progress-fill"></div>
+                                </div>
+                                <span class="progress-text" id="progress-text">Uploading...</span>
+                            </div>
+                        </div>
+
+                        <div class="column-mapping" id="column-mapping" style="display: none;">
+                            <h4>Column Mapping</h4>
+                            <p>Map your file columns to the required dashboard fields:</p>
+                            <div class="mapping-grid" id="mapping-grid">
+                                <!-- Mapping controls will be populated by JavaScript -->
+                            </div>
+                            <div class="mapping-actions">
+                                <button class="btn-primary" id="process-data">Process Data</button>
+                                <button class="btn-secondary" id="cancel-upload">Cancel</button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- ServiceNow Integration Section -->
+                    <div id="servicenow-section" class="data-section">
+                        <div class="servicenow-config">
+                            <h4>ServiceNow Configuration</h4>
+                            <div class="config-form">
+                                <div class="form-group">
+                                    <label for="snow-instance">Instance URL</label>
+                                    <input type="text" id="snow-instance" placeholder="https://your-instance.service-now.com" class="form-input">
+                                </div>
+                                
+                                <div class="form-group">
+                                    <label for="snow-username">Username</label>
+                                    <input type="text" id="snow-username" placeholder="your-username" class="form-input">
+                                </div>
+                                
+                                <div class="form-group">
+                                    <label for="snow-password">Password</label>
+                                    <input type="password" id="snow-password" placeholder="your-password" class="form-input">
+                                </div>
+                                
+                                <div class="form-group">
+                                    <label for="snow-table">Table Name</label>
+                                    <input type="text" id="snow-table" value="incident" placeholder="incident" class="form-input">
+                                </div>
+                                
+                                <div class="form-group">
+                                    <label for="snow-query">Query Filter (Optional)</label>
+                                    <input type="text" id="snow-query" placeholder="active=true^state!=7" class="form-input">
+                                </div>
+                                
+                                <div class="form-actions">
+                                    <button class="btn-primary" id="test-connection">Test Connection</button>
+                                    <button class="btn-primary" id="fetch-data">Fetch Data</button>
+                                    <button class="btn-secondary" id="save-config">Save Config</button>
+                                </div>
+                            </div>
+                            
+                            <div class="connection-status" id="connection-status">
+                                <!-- Status will be populated by JavaScript -->
+                            </div>
+                        </div>
+
+                        <div class="servicenow-mapping" id="servicenow-mapping" style="display: none;">
+                            <h4>ServiceNow Field Mapping</h4>
+                            <p>Map ServiceNow fields to dashboard columns:</p>
+                            <div class="mapping-grid" id="snow-mapping-grid">
+                                <!-- ServiceNow mapping will be populated by JavaScript -->
+                            </div>
+                            <div class="mapping-actions">
+                                <button class="btn-primary" id="process-snow-data">Process ServiceNow Data</button>
+                                <button class="btn-secondary" id="cancel-snow">Cancel</button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Demo Data Section -->
+                    <div id="dummy-section" class="data-section">
+                        <div class="dummy-data-info">
+                            <h4>Demo Data Configuration</h4>
+                            <p>Generate realistic dummy data for testing and demonstration purposes.</p>
+                            
+                            <div class="dummy-controls">
+                                <div class="form-group">
+                                    <label for="dummy-tickets">Number of Tickets</label>
+                                    <input type="number" id="dummy-tickets" value="500" min="100" max="2000" class="form-input">
+                                </div>
+                                
+                                <div class="form-group">
+                                    <label for="dummy-months">Time Period (Months)</label>
+                                    <input type="number" id="dummy-months" value="6" min="1" max="24" class="form-input">
+                                </div>
+                                
+                                <div class="form-group">
+                                    <label for="automation-rate">Automation Rate (%)</label>
+                                    <input type="number" id="automation-rate" value="25" min="0" max="100" class="form-input">
+                                </div>
+                                
+                                <button class="btn-primary" id="generate-dummy">Generate Demo Data</button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Data Summary -->
+                    <div class="data-summary" id="data-summary">
+                        <h4>Current Data Status</h4>
+                        <div class="summary-stats">
+                            <div class="summary-stat">
+                                <span class="stat-label">Total Records:</span>
+                                <span class="stat-value" id="total-records">500</span>
+                            </div>
+                            <div class="summary-stat">
+                                <span class="stat-label">Data Source:</span>
+                                <span class="stat-value" id="data-source">Demo Data</span>
+                            </div>
+                            <div class="summary-stat">
+                                <span class="stat-label">Last Updated:</span>
+                                <span class="stat-value" id="last-updated">Just now</span>
+                            </div>
+                            <div class="summary-stat">
+                                <span class="stat-label">Date Range:</span>
+                                <span class="stat-value" id="date-range">Last 6 months</span>
+                            </div>
+                        </div>
+                        
+                        <div class="data-actions">
+                            <button class="btn-secondary" id="refresh-data">Refresh Dashboard</button>
+                            <button class="btn-secondary" id="export-data">Export Current Data</button>
+                            <button class="btn-danger" id="clear-data">Clear All Data</button>
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+
+        </main>
+    </div>
+
+    <!-- Loading Overlay -->
+    <div id="loading-overlay" class="loading-overlay">
+        <div class="loading-spinner"></div>
+        <div class="loading-text">Loading dashboard data...</div>
+    </div>
+
+    <script src="{{ url_for('static', filename='dashboard.js') }}"></script>
+</body>
+</html>
